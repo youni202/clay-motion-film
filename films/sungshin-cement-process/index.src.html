@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시멘트 공정 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14233f;--blue:#1f4f9a;--sky:#a9c6ef;--orange:#ff7a3d;--ink:#0f1a2e;--paper:#f3f6fa}
+html,body{margin:0;height:100%;background:#0b1424;overflow:hidden;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;background:linear-gradient(180deg,#bfd2ec 0%,#e9f0f8 60%,#f3f6fa 100%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chip{position:absolute;top:36px;left:44px;display:flex;align-items:center;gap:12px;padding:12px 22px;border-radius:40px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);font-size:22px;font-weight:700;color:var(--navy);box-shadow:0 6px 24px rgba(20,35,63,.12)}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--orange);display:block}
+.chip span{font-weight:500;color:#5a6a86}
+#count{position:absolute;top:44px;right:52px;font-size:24px;font-weight:700;letter-spacing:.12em;color:var(--navy);opacity:0;transition:opacity .6s}
+#card{position:absolute;left:72px;top:190px;width:600px;padding:40px 44px 36px;border-radius:28px;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(20,35,63,.18);opacity:0;transform:translateX(-40px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+#card.on{opacity:1;transform:none}
+#card .step{display:inline-block;padding:8px 16px;border-radius:20px;background:var(--navy);color:#fff;font-size:18px;font-weight:700;letter-spacing:.08em}
+#card h1{margin:22px 0 6px;font-size:72px;line-height:1.1;font-weight:900;color:var(--blue);letter-spacing:-.02em}
+#card h2{margin:0 0 22px;font-size:32px;font-weight:700;color:var(--navy)}
+#card p{margin:0 0 24px;font-size:24px;line-height:1.65;color:#33425e}
+#card .tags{display:flex;flex-wrap:wrap;gap:10px}
+#card .tags b{padding:9px 16px;border-radius:14px;background:#eef3fb;color:var(--blue);font-size:20px;font-weight:700}
+#card .tags b.hot{background:#fff0e8;color:#d4541f}
+#pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding:12px 20px;border-radius:16px;background:var(--navy);color:#fff;font-size:26px;font-weight:900;white-space:nowrap;opacity:0;transition:opacity .5s;pointer-events:none;box-shadow:0 10px 30px rgba(20,35,63,.3)}
+#pin:after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top-color:var(--navy)}
+#pin.hot{background:#e8572a}#pin.hot:after{border-top-color:#e8572a}
+#bar{position:absolute;left:72px;right:72px;bottom:44px;display:flex;gap:10px;opacity:0;transition:opacity .6s}
+#bar div{flex:1;text-align:center;font-size:19px;font-weight:700;color:#7a879e}
+#bar div:before{content:"";display:block;height:6px;border-radius:3px;background:rgba(20,35,63,.14);margin-bottom:12px;transition:background .4s}
+#bar div.done{color:var(--navy)}#bar div.done:before{background:var(--blue)}
+#bar div.now{color:#d4541f}#bar div.now:before{background:var(--orange)}
+.big{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;transition:opacity 1s}
+.big.on{opacity:1}
+.big small{font-size:26px;font-weight:700;letter-spacing:.3em;color:var(--blue)}
+.big h1{margin:18px 0 18px;font-size:118px;font-weight:900;letter-spacing:-.03em;color:var(--navy);text-shadow:0 6px 40px rgba(255,255,255,.9)}
+.big p{margin:0;font-size:34px;font-weight:500;color:#33425e;text-shadow:0 2px 20px rgba(255,255,255,.95)}
+#fin{background:radial-gradient(ellipse at center,rgba(20,35,63,.55),rgba(20,35,63,.8))}
+#fin h1{color:#fff;text-shadow:0 8px 40px rgba(0,0,0,.35)}#fin p{color:#e5edf8;text-shadow:0 2px 20px rgba(0,0,0,.4)}#fin small{color:#ffb38f}
+#gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:rgba(15,26,46,.55);backdrop-filter:blur(6px);z-index:5}
+#gate[hidden]{display:none}
+#gate h3{margin:0;color:#fff;font-size:56px;font-weight:900}
+#gate p{margin:0;color:#cfdcef;font-size:26px}
+#gate button,#again{font:inherit;font-size:28px;font-weight:700;padding:20px 44px;border:0;border-radius:40px;background:var(--orange);color:#fff;cursor:pointer;box-shadow:0 12px 30px rgba(255,122,61,.4)}
+#again{position:absolute;right:52px;bottom:110px;font-size:22px;padding:14px 28px;display:none;z-index:4}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <div class="chip"><i></i>성신양회 <span>시멘트 공정 3D</span></div>
+  <div id="count">01 / 08</div>
+  <div id="pin">1,450℃</div>
+  <div id="card"><span class="step"></span><h1></h1><h2></h2><p></p><div class="tags"></div></div>
+  <div id="bar"></div>
+  <div class="big" id="intro"><small>SUNGSHIN CEMENT · PROCESS</small><h1>시멘트가 만들어지는 길</h1><p>석회석 한 덩이가 시멘트가 되기까지 — 성신양회 단양공장</p></div>
+  <div class="big" id="fin"><small>1,450℃의 시간을 지나</small><h1>세상의 모든 시작</h1><p>성신이 만듭니다 — 성신양회 단양공장</p></div>
+  <button id="again">↻ 다시 보기</button>
+  <div id="gate"><h3>시멘트가 만들어지는 길</h3><p>성신양회 단양공장 공정을 3D로 따라가요 · 약 1분</p><button id="play">▶ 소리와 함께 보기</button></div>
+  <audio id="bgm" preload="auto" src="__BGM__"></audio>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+/* ---------- 공정 데이터 ---------- */
+const STEPS=[
+ {k:'채광',st:'STEP 01 · 원료',t:'채광',h:'석회석을 계단식으로 캐내요',p:'시멘트의 주원료는 석회석이에요. 광산에서 계단식으로 채굴한 원석을 트럭에 실어 공장으로 옮겨요.',tags:['주원료 석회석','계단식 채굴'],pin:'석회석 광산'},
+ {k:'파쇄',st:'STEP 02 · 원료',t:'파쇄',h:'큰 원석을 잘게 부숴요',p:'크러셔가 커다란 원석을 작은 조각으로 부숴, 다음 공정에서 다루기 쉬운 크기로 만들어요.',tags:['크러셔','입도 조절'],pin:'크러셔'},
+ {k:'원료 분쇄',st:'STEP 03 · 원료',t:'배합 · 분쇄',h:'섞고, 곱게 갈아요',p:'석회석에 점토·규석·철 성분을 비율대로 배합한 뒤, 원료밀에서 밀가루처럼 고운 가루로 분쇄해요.',tags:['석회석','점토','규석','철광석'],pin:'원료밀'},
+ {k:'예열',st:'STEP 04 · 소성',t:'예열',h:'예열탑에서 미리 데워요',p:'여러 단의 사이클론을 지나며 킬른의 뜨거운 배기가스로 원료가 데워지고, 석회석이 분해되기 시작해요.',tags:['사이클론 예열탑','NSP 공법'],pin:'예열탑'},
+ {k:'소성',st:'STEP 05 · 소성',t:'소성',h:'1,450℃ 킬른에서 구워내요',p:'천천히 회전하는 로터리 킬른 속에서 원료가 1,450℃까지 달궈지며, 시멘트의 핵심인 클링커로 바뀌어요.',tags:['로터리 킬른','1,450℃','순환연료'],hot:true,pin:'1,450℃'},
+ {k:'냉각',st:'STEP 06 · 소성',t:'냉각',h:'클링커를 빠르게 식혀요',p:'킬른에서 나온 붉은 클링커를 쿨러에서 공기로 급랭해요. 이때 회수한 열은 폐열발전으로 전기가 돼요.',tags:['클링커 쿨러','열 회수','폐열발전'],pin:'클링커'},
+ {k:'시멘트 분쇄',st:'STEP 07 · 완성',t:'시멘트 분쇄',h:'석고를 더해 곱게 갈아요',p:'클링커에 굳는 속도를 조절하는 석고를 조금 넣고 시멘트 밀에서 곱게 갈면, 시멘트가 완성돼요.',tags:['시멘트 밀','석고','KS L 5201'],pin:'시멘트 밀'},
+ {k:'출하',st:'STEP 08 · 완성',t:'저장 · 출하',h:'사일로에서 전국으로',p:'완성된 시멘트는 사일로에 보관했다가 철도 화차와 벌크 트럭에 실려 전국의 건설 현장으로 떠나요.',tags:['사일로','철도 화차','벌크 트럭'],pin:'사일로'}
+];
+const T_INTRO=5,T_STEP=6,T_FIN=7;
+const FILM_T=[0,...STEPS.map((_,i)=>T_INTRO+i*T_STEP),T_INTRO+STEPS.length*T_STEP];
+const TOTAL=FILM_T[FILM_T.length-1]+T_FIN;
+window.FILM_T=FILM_T;
+
+/* ---------- three.js ---------- */
+const canvas=document.getElementById('gl');
+const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+R.setPixelRatio(1);R.setSize(1920,1080,false);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;
+const S=new THREE.Scene();
+S.fog=new THREE.Fog(0xe4ecf6,90,230);
+const cam=new THREE.PerspectiveCamera(32,1920/1080,0.5,600);
+function viewShift(px){if(px)cam.setViewOffset(1920,1080,-px,0,1920,1080);else cam.clearViewOffset();}
+S.add(new THREE.HemisphereLight(0xffffff,0xb8c4d6,0.75));
+const sun=new THREE.DirectionalLight(0xfff4e6,0.95);
+sun.position.set(-40,70,50);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-80,right:80,top:50,bottom:-50,near:10,far:220});
+S.add(sun);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.72,metalness:.05,flatShading:true},o));
+const MAT={navy:M(0x1f3a66),blue:M(0x2f62b0),white:M(0xf4f6fa),light:M(0xdfe6ef),grey:M(0xa9b2bf),dark:M(0x4a5466),
+ orange:M(0xff7a3d),stone:M(0xd8c9a9),stone2:M(0xc9b48c),green:M(0x8fbf8a),tree:M(0x5f9f6a),rail:M(0x6d5a4a)};
+function mesh(g,m,x=0,y=0,z=0,parent=S){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const cyl=(rt,rb,h,s=20)=>new THREE.CylinderGeometry(rt,rb,h,s);
+
+/* 지면 · 산 */
+const ground=mesh(new THREE.PlaneGeometry(400,240),M(0xe6ece3,{flatShading:false}),0,0,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+const yard=mesh(box(108,.2,26),M(0xeef1f5),2,.1,1);yard.castShadow=false;
+for(let i=0;i<14;i++){const r=14+Math.random()*16;const m=mesh(new THREE.IcosahedronGeometry(r,1),M(i%2?0x9fbf9a:0xb5ceaa),-90+i*14+Math.random()*6,-r*.35,-62-Math.random()*25);m.scale.y=.55;m.castShadow=false;}
+function tree(x,z,s=1){mesh(cyl(.15,.2,1),MAT.rail,x,.5*s,z).scale.setScalar(s);mesh(new THREE.ConeGeometry(1,2.6,7),MAT.tree,x,2.2*s,z).scale.setScalar(s);}
+for(let i=0;i<46;i++){const x=-70+Math.random()*140,z=(Math.random()<.5?-1:1)*(16+Math.random()*16);tree(x,z,.7+Math.random()*.7);}
+
+/* 1. 석회석 광산 (계단식) */
+const ST=[];
+const quarry=new THREE.Group();quarry.position.set(-50,0,-4);S.add(quarry);
+for(let i=0;i<6;i++){mesh(box(22-i*3.2,1.6,16-i*2.2),i%2?MAT.stone:MAT.stone2,-2-i*.8,.8+i*1.6,-4-i*.6,quarry);}
+const exc=new THREE.Group();exc.position.set(2,3.4,-1);quarry.add(exc);
+mesh(box(2.2,1,1.6),MAT.orange,0,.5,0,exc);mesh(box(1.1,1,1.1),MAT.white,-.4,1.4,0,exc);
+const arm=mesh(box(3.2,.35,.35),MAT.orange,1.8,1.4,0,exc);arm.rotation.z=-.5;
+const truck=new THREE.Group();S.add(truck);
+mesh(box(3.4,1.4,2),MAT.navy,0,1.1,0,truck);mesh(box(1.4,1.2,2),MAT.white,2.3,1,0,truck);
+mesh(box(3,.6,1.8),MAT.stone2,0,2.05,0,truck);
+for(const [x,z] of [[-1,1],[1,1],[-1,-1],[1,-1],[2.3,1],[2.3,-1]])mesh(cyl(.45,.45,.4,12),MAT.dark,x,.45,z,truck).rotation.x=Math.PI/2;
+ST.push(new THREE.Vector3(-48,3,-2));
+
+/* 2. 크러셔 */
+mesh(box(6,6,6),MAT.white,-34,3,-3);mesh(box(6.2,.6,6.2),MAT.navy,-34,6.3,-3);
+mesh(cyl(2.6,1,2.6,8),MAT.grey,-34,7.9,-3);
+mesh(box(2,2.4,2.4),MAT.blue,-36.5,1.2,1);
+ST.push(new THREE.Vector3(-34,4,-1));
+
+/* 3. 원료 배합 · 원료밀 */
+const piles=[[0xd8c9a9,'석회석'],[0xb07a52,'점토'],[0xe8e1cf,'규석'],[0x8c5a46,'철광석']];
+piles.forEach(([c],i)=>{mesh(new THREE.ConeGeometry(2.2,2.6,9),M(c),-27+i*0,1.3,-12+i*4.6).position.x=-28.5;});
+mesh(box(10,7,7),MAT.light,-19,3.5,-4);mesh(box(10.2,.6,7.2),MAT.blue,-19,7.3,-4);
+const rawMill=mesh(cyl(2,2,7,24),MAT.grey,-19,2.6,3.2);rawMill.rotation.z=Math.PI/2;
+for(const x of [-21.5,-16.5])mesh(cyl(2.3,2.3,.5,24),MAT.navy,x,2.6,3.2).rotation.z=Math.PI/2;
+ST.push(new THREE.Vector3(-19,4,1));
+
+/* 4. 예열탑 + 폐열발전 */
+const ph=new THREE.Group();ph.position.set(-6,0,-2);S.add(ph);
+for(const [x,z] of [[-3,-3],[3,-3],[-3,3],[3,3]])mesh(box(.6,22,.6),MAT.navy,x,11,z,ph);
+for(let i=1;i<=5;i++)mesh(box(7,.4,7),MAT.white,0,i*4,0,ph);
+for(let i=0;i<4;i++){const y=4.2+i*4,x=i%2?1.4:-1.4;mesh(cyl(1.3,1.3,1.8,16),MAT.light,x,y+1.6,0,ph);mesh(cyl(1.3,.35,1.8,16),MAT.light,x,y+.3,0,ph);}
+mesh(box(7.4,1.2,7.4),MAT.blue,0,22.6,0,ph);
+const phGlow=mesh(cyl(.9,.9,16,12),new THREE.MeshBasicMaterial({color:0xff9a55,transparent:true,opacity:.0}),0,12,0,ph);
+const whr=new THREE.Group();whr.position.set(-6,0,10);S.add(whr);
+mesh(box(6,4,4),MAT.white,0,2,0,whr);mesh(box(6.2,.4,4.2),MAT.green,0,4.2,0,whr);
+mesh(cyl(.5,.6,9,10),MAT.light,2.2,4.5,-1,whr);
+ST.push(new THREE.Vector3(-6,14,-2));
+
+/* 5. 로터리 킬른 */
+const kilnG=new THREE.Group();kilnG.position.set(8,3.2,0);kilnG.rotation.z=-.06;S.add(kilnG);
+const kiln=new THREE.Group();kilnG.add(kiln);
+const kb=mesh(cyl(1.7,1.7,20,28),M(0x8f99a8,{metalness:.25}),0,0,0,kiln);kb.rotation.z=Math.PI/2;
+for(const x of [-8,-3,3,8]){const r=mesh(cyl(2,2,.6,28),MAT.navy,x,0,0,kiln);r.rotation.z=Math.PI/2;}
+for(let i=0;i<10;i++){const s=mesh(box(18,.12,.25),MAT.dark,0,0,0,kiln);s.rotation.x=i/10*Math.PI*2;s.position.set(0,Math.sin(i/10*Math.PI*2)*1.72,Math.cos(i/10*Math.PI*2)*1.72);}
+for(const x of [-8,-3,3,8]){mesh(box(1.6,2.4,4),MAT.light,8+x,1,0).castShadow=true;}
+const mouth=mesh(new THREE.CircleGeometry(1.55,28),new THREE.MeshBasicMaterial({color:0xffa04a}),10.05,0,0,kilnG);mouth.rotation.y=Math.PI/2;
+const flame=mesh(new THREE.ConeGeometry(1.1,4,16,1,true),new THREE.MeshBasicMaterial({color:0xff6a2b,transparent:true,opacity:.75,side:THREE.DoubleSide}),8.2,0,0,kilnG);flame.rotation.z=Math.PI/2;
+const heat=new THREE.PointLight(0xff7a3d,1.2,26);heat.position.set(19,4,2);S.add(heat);
+ST.push(new THREE.Vector3(8,4,0));
+
+/* 6. 쿨러 */
+mesh(box(7,3.2,5),MAT.white,22.5,1.6,0);mesh(box(7.2,.4,5.2),MAT.navy,22.5,3.4,0);
+for(let i=0;i<4;i++)mesh(box(.5,.9,5.3),MAT.blue,20.2+i*1.5,2.2,0);
+ST.push(new THREE.Vector3(22.5,3,0));
+
+/* 7. 시멘트 밀 + 석고 */
+mesh(box(9,6,6),MAT.light,34,3,-5);mesh(box(9.2,.6,6.2),MAT.blue,34,6.3,-5);
+const cm1=mesh(cyl(1.6,1.6,7,24),MAT.grey,34,2.2,1.8);cm1.rotation.z=Math.PI/2;
+const cm2=mesh(cyl(1.6,1.6,7,24),MAT.grey,34,2.2,5.6);cm2.rotation.z=Math.PI/2;
+mesh(new THREE.ConeGeometry(2,2.2,9),MAT.white,27.5,1.1,-9);
+ST.push(new THREE.Vector3(34,4,1));
+
+/* 8. 사일로 · 화차 · 트럭 */
+for(let i=0;i<4;i++){const x=44+(i%2)*5,z=-6+Math.floor(i/2)*5;mesh(cyl(2.2,2.2,13,24),MAT.white,x,6.5,z);mesh(new THREE.SphereGeometry(2.2,24,10,0,Math.PI*2,0,Math.PI/2),MAT.light,x,13,z);mesh(cyl(2.25,2.25,.5,24),MAT.navy,x,9,z);}
+mesh(box(12,1,1.2),MAT.blue,46.5,14.4,-3.5);
+for(const z of [8.6,10.4])mesh(box(150,.2,.3),MAT.rail,30,.2,z).castShadow=false;
+const train=new THREE.Group();S.add(train);
+for(let i=0;i<5;i++){const g=new THREE.Group();g.position.x=i*5.4;train.add(g);
+ if(i===0){mesh(box(4.6,2.6,2.2),MAT.navy,0,1.9,0,g);mesh(box(1.6,1.2,2.2),MAT.orange,1.5,3.6,0,g);}
+ else{mesh(box(4.6,1,2.2),MAT.dark,0,1.1,0,g);mesh(cyl(1.15,1.15,4.2,16),MAT.light,0,2.6,0,g).rotation.z=Math.PI/2;}
+ for(const x of [-1.6,1.6])mesh(cyl(.45,.45,2.4,10),MAT.dark,x,.5,0,g).rotation.x=Math.PI/2;}
+train.position.set(50,0,9.5);
+const bulk=new THREE.Group();S.add(bulk);
+mesh(box(1.8,1.8,2.2),MAT.blue,2.6,1.2,0,bulk);const tank=mesh(cyl(1.1,1.1,4.4,16),MAT.white,-.4,1.8,0,bulk);tank.rotation.z=Math.PI/2;
+for(const x of [-1.8,0,2.6])mesh(cyl(.45,.45,2.4,10),MAT.dark,x,.45,0,bulk).rotation.x=Math.PI/2;
+bulk.position.set(54,0,4);
+ST.push(new THREE.Vector3(46,9,-1));
+
+/* 원료 흐름 (컨베이어 + 입자) */
+const P=[[-44,1.6,2],[-34,1.6,1.8],[-27,2.2,1.8],[-19,6,1],[-12,5,1],[-7,23,0],[-6,4.5,-.4],[-1.5,3.8,0],[9,3.2,0],[18,2.6,0],[22.5,2.6,0],[28,2.4,1.2],[34,5,-2],[40,7,-2],[46.5,15,-3.5]].map(a=>new THREE.Vector3(...a));
+const curve=new THREE.CatmullRomCurve3(P,false,'centripetal',.3);
+const belt=mesh(new THREE.TubeGeometry(curve,400,.22,6,false),MAT.navy,0,-.4,0);
+const N=260;const geo=new THREE.IcosahedronGeometry(.32,0);
+const parts=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({roughness:.6,flatShading:true}),N);
+parts.castShadow=true;S.add(parts);
+const col=new THREE.Color(),dm=new THREE.Object3D();
+const stops=[[-44,0xd8c9a9,1.4],[-30,0xcbb994,1],[-17,0xd3cfc6,.6],[-7,0xf3b06a,.6],[-1,0xff8a3d,.75],[17,0xff5a1f,.8],[22,0x5b4a44,.8],[30,0x46403e,.75],[36,0xc4c8cf,.55],[60,0xc4c8cf,.55]];
+function matAt(x){for(let i=0;i<stops.length-1;i++){const a=stops[i],b=stops[i+1];if(x<=b[0]){const k=Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0])));col.set(a[1]).lerp(new THREE.Color(b[1]),k);return a[2]+(b[2]-a[2])*k;}}col.set(0xc4c8cf);return .55;}
+
+/* ---------- 카메라 샷 ---------- */
+const SHOTS=[
+ {at:[-48,3,-2],off:[20,16,34]},{at:[-33,3.5,-1],off:[16,13,30]},{at:[-22,3,-2],off:[18,14,32]},
+ {at:[-6,11,-1],off:[22,9,42]},{at:[11,3,0],off:[6,13,36]},{at:[22,2.5,1],off:[-8,12,28]},
+ {at:[32,3,-1],off:[16,13,30]},{at:[46,6,2],off:[20,14,40]}];
+const WIDE={at:[0,4,0],off:[-8,46,96]};
+const camPos=new THREE.Vector3(-30,70,140),camAt=new THREE.Vector3(0,4,0),tp=new THREE.Vector3(),ta=new THREE.Vector3();
+function want(shot,orbit){ta.set(...shot.at);const [ox,oy,oz]=shot.off;const c=Math.cos(orbit),s=Math.sin(orbit);tp.set(ta.x+ox*c+oz*s,ta.y+oy,ta.z-ox*s+oz*c);}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const card=$('card'),pin=$('pin'),bar=$('bar'),count=$('count');
+bar.innerHTML=STEPS.map(s=>`<div>${s.k}</div>`).join('');
+let shown=-2;
+function showStep(i){
+  if(i===shown)return;shown=i;
+  $('intro').classList.toggle('on',i===-1);$('fin').classList.toggle('on',i>=STEPS.length);
+  const inStep=i>=0&&i<STEPS.length;
+  card.classList.remove('on');count.style.opacity=inStep?1:0;bar.style.opacity=inStep?1:0;
+  [...bar.children].forEach((d,j)=>{d.className=j<i?'done':j===i?'now':'';});
+  if(!inStep){pin.style.opacity=0;return;}
+  const s=STEPS[i];
+  setTimeout(()=>{if(shown!==i)return;
+    card.querySelector('.step').textContent=s.st;card.querySelector('h1').textContent=s.t;
+    card.querySelector('h2').textContent=s.h;card.querySelector('p').textContent=s.p;
+    card.querySelector('.tags').innerHTML=s.tags.map(t=>`<b class="${/1,450|순환|폐열/.test(t)?'hot':''}">${t}</b>`).join('');
+    count.textContent=String(i+1).padStart(2,'0')+' / '+String(STEPS.length).padStart(2,'0');
+    pin.textContent=s.pin;pin.className=s.hot?'hot':'';card.classList.add('on');},450);
+}
+
+/* ---------- 시간 ---------- */
+const audio=$('bgm');let t0=performance.now(),useAudio=false,last=performance.now();
+function now(){return useAudio&&!audio.paused&&audio.currentTime>0?audio.currentTime:(performance.now()-t0)/1000;}
+$('play').onclick=()=>{$('gate').hidden=true;t0=performance.now();audio.currentTime=0;audio.play().then(()=>useAudio=true).catch(()=>{});};
+$('again').onclick=()=>{$('again').style.display='none';shown=-2;t0=performance.now();audio.currentTime=0;audio.play().catch(()=>{});};
+const v=new THREE.Vector3();let shift=0;
+
+function frame(){
+  const n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;
+  const gated=!$('gate').hidden;
+  let t=gated?2:now();
+  if(t>TOTAL){t=TOTAL;$('again').style.display='block';}
+  let i=t<T_INTRO?-1:Math.floor((t-T_INTRO)/T_STEP);
+  if(i>=STEPS.length)i=STEPS.length;
+  if(!gated)showStep(i);
+  const local=i<0?t:i>=STEPS.length?t-FILM_T[FILM_T.length-1]:t-FILM_T[i+1];
+  if(i<0)want(WIDE,-.25+local*.05);
+  else if(i>=STEPS.length){want({at:[2,4,0],off:[-6,30+local*3,84+local*2]},.15-local*.03);}
+  else want(SHOTS[i],-.12+local*.035);
+  const k=1-Math.exp(-dt*(i<0?1.2:2.2));
+  camPos.lerp(tp,k);camAt.lerp(ta,k);cam.position.copy(camPos);cam.lookAt(camAt);
+  shift+=((i>=0&&i<STEPS.length?300:0)-shift)*k;viewShift(Math.round(shift));
+
+  // 움직임
+  const tt=n/1000;
+  kiln.rotation.x=tt*.9;rawMill.rotation.x=tt*1.5;cm1.rotation.x=tt*1.8;cm2.rotation.x=-tt*1.6;
+  arm.rotation.z=-.5+Math.sin(tt*1.4)*.25;
+  const tr=(Math.sin(tt*.5)+1)/2;truck.position.set(-44+tr*7,0,4.5);truck.rotation.y=Math.PI;
+  flame.scale.set(1+Math.sin(tt*9)*.08,1+Math.sin(tt*7)*.1,1);mouth.material.color.setHSL(.07+Math.sin(tt*5)*.01,1,.6);
+  heat.intensity=1.1+Math.sin(tt*6)*.25+(i===4?1.2:0);
+  phGlow.material.opacity=i===3?.35+Math.sin(tt*4)*.1:0;
+  const tx=i===7?Math.max(0,local-1.2)*7:0;train.visible=i===7;train.position.x=40+tx;
+  bulk.position.x=i===7?54+Math.max(0,local-2)*5:54;
+
+  for(let j=0;j<N;j++){
+    const u=((j/N)+tt*.012)%1;curve.getPointAt(u,v);
+    const sc=matAt(v.x);
+    dm.position.set(v.x,v.y+.12,v.z);dm.rotation.set(j,j*1.3+tt,0);dm.scale.setScalar(sc);dm.updateMatrix();
+    parts.setMatrixAt(j,dm.matrix);parts.setColorAt(j,col);
+  }
+  parts.instanceMatrix.needsUpdate=true;parts.instanceColor.needsUpdate=true;
+
+  if(i>=0&&i<STEPS.length){v.copy(ST[i]);v.y+=i===3?11:i===7?1.5:4.5;v.project(cam);
+    pin.style.left=((v.x+1)/2*1920)+'px';pin.style.top=((1-v.y)/2*1080)+'px';pin.style.opacity=v.z<1?1:0;}
+  R.render(S,cam);requestAnimationFrame(frame);
+}
+camPos.set(-30,70,140);frame();
+})();
+</script>
+</body>
+</html>

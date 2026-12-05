@@ -1,0 +1,160 @@
+{
+  "slug": "sungshin-cement",
+  "title": "성신양회 소개 필름",
+  "brand": "성신양회",
+  "since": 1967,
+  "now": 2026,
+  "palette": {
+    "primary": "#1f4f9a",
+    "deep": "#14233f",
+    "light": "#a9c6ef",
+    "accent": "#e2513c",
+    "stage": "#F3F6FA"
+  },
+  "art_direction": "Sturdy, cheerful builders. Navy blue and white work outfits with small orange accents, white hard hats. Cement bags, trucks and machines are plain with no labels or logos.",
+  "characters": {
+    "guide": "a friendly bear plant engineer in a navy work jumpsuit and white hard hat, hugging a plain grey cement bag",
+    "beaver": "a beaver kiln operator in a white hard hat beside a small rotary cement kiln glowing warm orange inside",
+    "puppy": "a puppy driving a small ready-mix concrete mixer truck with a navy and white striped drum",
+    "hippo": "a hippo construction worker carrying a large precast concrete box block on its shoulder",
+    "raccoon": "a raccoon in a navy cap holding a green circular recycling arrow loop with a small leaf sprout on top",
+    "penguin": "a penguin traveler in a white hard hat holding a small globe, standing next to a tiny cargo ship"
+  },
+  "hero": "a miniature cement plant with a tall rotary kiln tower and two round silos in navy and white, beside a plain grey cement bag",
+  "intro": {
+    "sub": "**59년**, 단양에서 대한민국 건설의 시작을 만들어 온 성신양회",
+    "status": "1967년부터"
+  },
+  "history": {
+    "title": "1967년부터",
+    "tag": "연혁",
+    "status": "연혁",
+    "sub": "성신화학에서 시작해, 시멘트·레미콘·순환자원 기업으로",
+    "character": "guide",
+    "items": [
+      ["1967", "성신화학(주) 창립", 1],
+      ["1969", "단양공장 준공 · 천마표 시멘트"],
+      ["1975", "증권시장 상장"],
+      ["1977", "진성레미컨, 레미콘 생산 개시"],
+      ["1998", "6호 킬른 준공 · 연산 1,000만 톤"],
+      ["2003", "성신양회주식회사로 사명 변경"],
+      ["2017", "창립 50주년", 1]
+    ]
+  },
+  "scenes": [
+    {
+      "img": "beaver",
+      "name": "시멘트",
+      "cat": "단양공장",
+      "status": "시멘트",
+      "bg": "#EEF3FB",
+      "blob": "#D3E1F5",
+      "ac": "#1f4f9a",
+      "how": "1,450℃ 킬른에서 구워낸 품질",
+      "tip": "본 공장인 단양공장에서 연간 1,100만 톤 규모로 보통 포틀랜드 시멘트(KS L 5201)를 생산해요.",
+      "tags": ["#단양공장", "#포틀랜드시멘트", "#연1100만톤"]
+    },
+    {
+      "img": "puppy",
+      "name": "레미콘",
+      "cat": "성신레미컨",
+      "status": "레미콘",
+      "bg": "#F4F1FB",
+      "blob": "#E0D9F3",
+      "ac": "#5a4aa8",
+      "how": "현장까지 신선하게",
+      "tip": "1977년 교문리공장에서 레미콘 생산을 시작했고, 지금은 수도권·충청권 4개 사업장에서 연 160만㎥ 이상을 공급해요.",
+      "tags": ["#레미콘", "#구리공장", "#초유지콘크리트"]
+    },
+    {
+      "img": "hippo",
+      "name": "기초소재 · PC",
+      "cat": "성신CM · KC산업",
+      "status": "기초소재",
+      "bg": "#FFF6EC",
+      "blob": "#FBE2C4",
+      "ac": "#b5650a",
+      "how": "건설의 뼈대를 만드는 소재",
+      "tip": "성신CM은 연 100만 톤 이상의 슬래그파우더·슬래그 시멘트를, KC산업은 전력구 등 프리캐스트 콘크리트를 만들어요.",
+      "tags": ["#슬래그시멘트", "#프리캐스트", "#전력구"]
+    },
+    {
+      "img": "raccoon",
+      "name": "순환자원 · ESG",
+      "cat": "지속 가능한 시작",
+      "status": "순환자원",
+      "bg": "#EEF8F2",
+      "blob": "#CDEBD9",
+      "ac": "#2a8a55",
+      "how": "자원을 다시 쓰는 공장",
+      "tip": "2012년 단양공장 폐열발전설비를 준공했고, 산업·생활계 순환자원을 시멘트 공정에서 안전하게 재활용해요.",
+      "tags": ["#순환자원", "#폐열발전", "#ESG"]
+    },
+    {
+      "img": "penguin",
+      "name": "글로벌",
+      "cat": "해외 사업",
+      "status": "글로벌",
+      "bg": "#EEF5FB",
+      "blob": "#D3E6F5",
+      "ac": "#2f6db0",
+      "how": "하노이에서 다카까지",
+      "tip": "2007년 하노이 랜드마크72 현장 공급으로 베트남에 진출해 2010년 성신VINA를 세웠고, 방글라데시 공항 확장 사업에도 레미콘을 공급해요.",
+      "tags": ["#성신VINA", "#베트남", "#방글라데시"]
+    }
+  ],
+  "products": {
+    "tag": "제품",
+    "status": "제품",
+    "title": "성신의 제품",
+    "sub": "시멘트에서 레미콘, 기초소재까지 — 건설의 처음을 함께합니다",
+    "characters": ["guide"],
+    "groups": [
+      {
+        "label": "시멘트",
+        "items": [
+          ["포틀랜드 시멘트", "KS L 5201", "#1f4f9a", "대표"],
+          ["고로 슬래그 시멘트", "KS L 5210", "#3a6fb8"]
+        ]
+      },
+      {
+        "label": "레미콘 · 몰탈",
+        "items": [
+          ["레미콘", "성신레미컨", "#5a4aa8"],
+          ["몰탈", "드라이 몰탈", "#7a5fc0"]
+        ]
+      },
+      {
+        "label": "기초소재 · PC",
+        "items": [
+          ["슬래그미분말", "성신CM", "#b5650a"],
+          ["PC박스", "KC산업", "#2a8a55"]
+        ]
+      }
+    ]
+  },
+  "finale": {
+    "title": "세상의 모든 시작",
+    "sub": "성신이 만듭니다 — 시멘트에서 순환자원까지, 성신양회",
+    "logo": "성신양회",
+    "status": "함께"
+  },
+  "music": {
+    "prompt": "Confident, warm and uplifting corporate brand music for a construction materials company: steady percussion, bright piano, rhythmic plucked strings and a strong, hopeful build.",
+    "bpm": 112
+  },
+  "timing": {
+    "intro": 4,
+    "history": 6,
+    "scene": 5.5,
+    "products": 8.5,
+    "finale": 8
+  },
+  "sources": [
+    {"title": "성신양회 — 연혁 (공식 홈페이지)", "url": "https://www.sungshincement.co.kr/kor/about/history01.html"},
+    {"title": "성신양회 — 사업소개: 시멘트", "url": "https://www.sungshincement.co.kr/kor/about/business_cement.html"},
+    {"title": "성신양회 — 사업소개: 레미콘", "url": "https://www.sungshincement.co.kr/kor/about/business_remicon.html"},
+    {"title": "성신양회 — 사업소개: 기초소재 · PC · 순환자원", "url": "https://www.sungshincement.co.kr/kor/about/business_recycle.html"},
+    {"title": "성신양회(주) 기업개황 (전자공시 DART)", "url": "https://dart.fss.or.kr/"}
+  ]
+}

@@ -22,7 +22,7 @@
   },
   "hero": "a miniature cement plant with a tall rotary kiln tower and two round silos in navy and white, beside a plain grey cement bag",
   "intro": {
-    "sub": "**59년**, 단양에서 대한민국 건설의 시작을 만들어 온 성신양회",
+    "sub": "**59년**, 대한민국 건설의 시작을 만들어 온 성신양회",
     "status": "1967년부터"
   },
   "history": {
@@ -68,7 +68,7 @@
     },
     {
       "img": "hippo",
-      "name": "기초소재 · PC",
+      "name": "기초소재",
       "cat": "성신CM · KC산업",
       "status": "기초소재",
       "bg": "#FFF6EC",

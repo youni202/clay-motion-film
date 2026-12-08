@@ -388,7 +388,7 @@ tr.hi td{background:#f3f1ff}
 
 <div id="prog"><b></b></div>
 <button id="again">↻ 다시 보기</button>
-<div id="gate"><h3>Teams HTML 위젯</h3><p>Ignite 2026 발표 · 무엇이 가능한가 · 약 2분 30초</p><button id="play">▶ 소리와 함께 보기</button></div>
+<div id="gate"><h3>Teams HTML 위젯</h3><p>Ignite 2026 발표 · 무엇이 가능한가 · 약 2분 50초</p><button id="play">▶ 소리와 함께 보기</button></div>
 <audio id="bgm" preload="auto" src="__BGM__"></audio>
 <audio id="nar" preload="auto" src="__NAR__"></audio>
 </div></div>
@@ -398,7 +398,7 @@ const stage=document.getElementById('stage');
 function fit(){stage.style.transform=`scale(${Math.min(innerWidth/1920,innerHeight/1080)})`;}
 addEventListener('resize',fit);fit();
 const $=id=>document.getElementById(id);
-const D=[7,12,13,12,13,13,12,13,13,14,13,14,9];
+const D=[10,12,14,12,13,13,12,13,17,14,13,15,9];
 const NAMES=['인트로','달라지는 점','HTML 위젯이란','차트 · 표','양식 · 승인','지도 · 시나리오','도구 호출','전체 화면 · 메시지','기능 한눈에','만드는 법','주의할 점','활용 아이디어','마무리'];
 const T0=[];let a=0;D.forEach(d=>{T0.push(a);a+=d;});const TOTAL=a;window.FILM_T=T0;
 const secs=[...document.querySelectorAll('.sc')];

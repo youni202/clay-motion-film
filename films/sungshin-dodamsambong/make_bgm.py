@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """뉴에이지풍 가야금 배경음 → bgm.mp3 (약 61초, 72BPM, D장조)
-피아노 아르페지오 + 패드 + 가야금 선율(농현) + 잔향. 장면: 21~29초 홍수(단조·빗소리), 36초~ 밝은 테마, 53초~ 마무리.
+피아노 아르페지오 + 패드 + 가야금 선율(농현) + 잔향. 장면: 27~37초 홍수(단조·빗소리), 46초~ 밝은 테마, 66초~ 마무리 (내레이션 길이에 맞춤).
 """
 import numpy as np, subprocess, os, wave
 from scipy.signal import butter, lfilter, fftconvolve
 
-SR = 44100; DUR = 61.5; N = int(SR * DUR)
-BPM = 72; BEAT = 60 / BPM; BAR = BEAT * 4
+SR = 44100; DUR = 76.0; N = int(SR * DUR)
+BPM = 60; BEAT = 60 / BPM; BAR = BEAT * 4
 rng = np.random.default_rng(11)
 dry = np.zeros((N, 2))
 mf = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -97,7 +97,7 @@ env = lambda a, b, f=2: np.clip((tt - a) / f, 0, 1) * np.clip((b - tt) / f, 0, 1
 nz = rng.standard_normal((N, 2))
 b1, a1 = butter(2, [200 / (SR / 2), 700 / (SR / 2)], 'band'); river = lfilter(b1, a1, nz, axis=0)
 b2, a2 = butter(2, [1800 / (SR / 2), 6500 / (SR / 2)], 'band'); rain = lfilter(b2, a2, rng.standard_normal((N, 2)), axis=0)
-mix += river * (.012 + .04 * env(21, 29))[:, None] + rain * (.007 * env(21, 29.5, 1.5))[:, None]
+mix += river * (.012 + .04 * env(27, 37))[:, None] + rain * (.007 * env(27, 37.5, 1.5))[:, None]
 
 mix *= (np.clip(tt / 2, 0, 1) * np.clip((DUR - tt) / 3.5, 0, 1))[:, None]
 mix /= np.max(np.abs(mix)) / .9

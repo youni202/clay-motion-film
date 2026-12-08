@@ -3,7 +3,7 @@
 import numpy as np, subprocess, os, wave
 from scipy.signal import butter, lfilter, fftconvolve
 
-SR = 44100; DUR = 160.5; N = int(SR * DUR)
+SR = 44100; DUR = 167.5; N = int(SR * DUR)
 BPM = 100; BEAT = 60 / BPM; BAR = BEAT * 4
 rng = np.random.default_rng(3)
 mel = np.zeros((N, 2)); drums = np.zeros((N, 2))
@@ -62,8 +62,8 @@ for b in range(nbars):
     if t0 > DUR - 6: break
     name, c, root = PROG[b % 4]
     sec = t0
-    intro = sec < 7; outro = sec > 149
-    calm = 98 < sec < 112      # 기능 그리드·코드 구간 앞뒤 살짝 정돈
+    intro = sec < 7; outro = sec > 158
+    calm = 116 < sec < 130      # 기능 그리드·코드 구간 앞뒤 살짝 정돈
     pad(c[1:], t0, BAR, 1.3 if intro or outro else 1)
     if not intro:
         bass(root, t0, BEAT * 1.9); bass(root, t0 + BEAT * 2, BEAT * 1.9)
